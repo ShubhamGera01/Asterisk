@@ -1,0 +1,293 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net — deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidTimestampOnCreate(data) {
+      return data.createdAt == request.time && data.updatedAt == request.time;
+    }
+
+    function isValidTimestampOnUpdate(data) {
+      return data.createdAt == existing().createdAt && data.updatedAt == request.time;
+    }
+
+    function isOptionalString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidWorkspace(data, userId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        data.seeded is bool &&
+        isOptionalString(data, 'displayName', 120) &&
+        isOptionalString(data, 'organizationName', 160) &&
+        isOptionalString(data, 'settingsJson', 12000) &&
+        data.keys().hasAll(['ownerId', 'seeded', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'ownerId', 'displayName', 'organizationName', 'seeded', 'settingsJson', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidContract(data, userId, contractId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        data.id is string &&
+        data.id == contractId &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+        data.counterparty is string && data.counterparty.size() >= 1 && data.counterparty.size() <= 160 &&
+        isOptionalString(data, 'shortName', 60) &&
+        data.type in ['SaaS', 'Vendor', 'DPA', 'NDA'] &&
+        data.version is string && data.version.size() >= 1 && data.version.size() <= 24 &&
+        data.annualValue is number && data.annualValue >= 0 &&
+        isOptionalString(data, 'annualValueLabel', 40) &&
+        isOptionalString(data, 'effectiveDate', 40) &&
+        isOptionalString(data, 'expiryDate', 40) &&
+        (!('renewalDays' in data) || data.renewalDays is number) &&
+        (!('autoRenewal' in data) || data.autoRenewal is bool) &&
+        data.riskScore is number && data.riskScore >= 0 && data.riskScore <= 100 &&
+        data.riskLevel in ['High', 'Medium', 'Low'] &&
+        data.status in ['Active', 'In Review', 'Renewal Window', 'Executed'] &&
+        isOptionalString(data, 'owner', 80) &&
+        isOptionalString(data, 'ownerInitials', 8) &&
+        (!('confidentiality' in data) || data.confidentiality in ['Confidential', 'Highly Confidential', 'Standard']) &&
+        isOptionalString(data, 'summary', 1000) &&
+        data.keys().hasAll([
+          'ownerId', 'id', 'title', 'counterparty', 'type', 'version',
+          'annualValue', 'riskScore', 'riskLevel', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'id', 'title', 'counterparty', 'shortName', 'type', 'version',
+          'annualValue', 'annualValueLabel', 'effectiveDate', 'expiryDate',
+          'renewalDays', 'autoRenewal', 'riskScore', 'riskLevel', 'status',
+          'owner', 'ownerInitials', 'confidentiality', 'summary', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidRiskFlag(data, userId, flagId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        data.id is string &&
+        data.id == flagId &&
+        isValidId(data.id) &&
+        data.contractId is string && isValidId(data.contractId) &&
+        data.clauseId is string && data.clauseId.size() <= 24 &&
+        (!('page' in data) || data.page is number) &&
+        data.severity in ['High', 'Medium', 'Low'] &&
+        data.title is string && data.title.size() <= 180 &&
+        isOptionalString(data, 'impact', 800) &&
+        isOptionalString(data, 'recommendation', 600) &&
+        (!('confidence' in data) || (data.confidence is number && data.confidence >= 0 && data.confidence <= 100)) &&
+        data.status in ['open', 'approved', 'escalated', 'reviewed'] &&
+        data.keys().hasAll([
+          'ownerId', 'id', 'contractId', 'clauseId', 'severity', 'title', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'id', 'contractId', 'clauseId', 'page', 'severity',
+          'title', 'impact', 'recommendation', 'confidence', 'status', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidObligation(data, userId, obligationId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        data.id is string &&
+        data.id == obligationId &&
+        isValidId(data.id) &&
+        data.contractId is string && isValidId(data.contractId) &&
+        data.title is string && data.title.size() <= 200 &&
+        isOptionalString(data, 'counterparty', 160) &&
+        data.category in ['Renewal', 'Payment', 'Compliance', 'SLA', 'Audit'] &&
+        (!('responsibleParty' in data) || data.responsibleParty in ['Acme Corp', 'Counterparty']) &&
+        isOptionalString(data, 'owner', 80) &&
+        isOptionalString(data, 'dueDate', 24) &&
+        isOptionalString(data, 'clauseId', 24) &&
+        (!('priority' in data) || data.priority in ['High', 'Medium', 'Low']) &&
+        data.status in ['pending', 'completed'] &&
+        data.reminderEnabled is bool &&
+        (!('verified' in data) || data.verified is bool) &&
+        data.keys().hasAll([
+          'ownerId', 'id', 'contractId', 'title', 'category', 'status',
+          'reminderEnabled', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'id', 'contractId', 'title', 'counterparty', 'category',
+          'responsibleParty', 'owner', 'dueDate', 'clauseId', 'priority',
+          'status', 'reminderEnabled', 'verified', 'createdAt', 'updatedAt'
+        ]);
+    }
+
+    function isValidThread(data, userId, threadId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        data.id is string &&
+        data.id == threadId &&
+        isValidId(data.id) &&
+        data.title is string && data.title.size() <= 140 &&
+        data.scope is string && data.scope.size() <= 128 &&
+        data.messages is list && data.messages.size() <= 40 &&
+        (data.messages.size() == 0 || data.messages[0] is map) &&
+        data.keys().hasAll(['ownerId', 'id', 'title', 'scope', 'messages', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'id', 'title', 'scope', 'messages', 'createdAt', 'updatedAt']);
+    }
+
+    function isValidAuditLog(data, userId, logId) {
+      return data.ownerId is string &&
+        data.ownerId == userId &&
+        isValidId(data.ownerId) &&
+        data.id is string &&
+        data.id == logId &&
+        isValidId(data.id) &&
+        isOptionalString(data, 'timestamp', 64) &&
+        data.actor is string && data.actor.size() <= 120 &&
+        isOptionalString(data, 'actorRole', 80) &&
+        data.action is string && data.action.size() <= 240 &&
+        data.target is string && data.target.size() <= 160 &&
+        data.category in ['Upload', 'Risk Review', 'Obligation', 'Policy', 'AI Query', 'Auth'] &&
+        data.createdAt == request.time &&
+        data.keys().hasAll(['ownerId', 'id', 'actor', 'action', 'target', 'category', 'createdAt']) &&
+        data.keys().hasOnly([
+          'ownerId', 'id', 'timestamp', 'actor', 'actorRole', 'action', 'target', 'category', 'createdAt'
+        ]);
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidWorkspace(incoming(), userId) &&
+        isValidTimestampOnCreate(incoming());
+      allow update: if isVerifiedOwner(userId) &&
+        isValidId(userId) &&
+        isValidWorkspace(incoming(), userId) &&
+        isValidTimestampOnUpdate(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'organizationName', 'settingsJson', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /contracts/{contractId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(contractId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) && isValidId(contractId) &&
+          isValidContract(incoming(), userId, contractId) &&
+          isValidTimestampOnCreate(incoming());
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) && isValidId(contractId) &&
+          isValidContract(incoming(), userId, contractId) &&
+          isValidTimestampOnUpdate(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'riskScore', 'riskLevel', 'owner', 'ownerInitials', 'summary', 'updatedAt'
+          ]);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(contractId);
+      }
+
+      match /riskFlags/{flagId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(flagId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) && isValidId(flagId) &&
+          isValidRiskFlag(incoming(), userId, flagId) &&
+          isValidTimestampOnCreate(incoming());
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) && isValidId(flagId) &&
+          isValidRiskFlag(incoming(), userId, flagId) &&
+          isValidTimestampOnUpdate(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+        allow delete: if false;
+      }
+
+      match /obligations/{obligationId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(obligationId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) && isValidId(obligationId) &&
+          isValidObligation(incoming(), userId, obligationId) &&
+          isValidTimestampOnCreate(incoming());
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) && isValidId(obligationId) &&
+          isValidObligation(incoming(), userId, obligationId) &&
+          isValidTimestampOnUpdate(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status', 'reminderEnabled', 'verified', 'updatedAt'
+          ]);
+        allow delete: if false;
+      }
+
+      match /threads/{threadId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(threadId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) && isValidId(threadId) &&
+          isValidThread(incoming(), userId, threadId) &&
+          isValidTimestampOnCreate(incoming());
+        allow update: if isVerifiedOwner(userId) &&
+          isValidId(userId) && isValidId(threadId) &&
+          isValidThread(incoming(), userId, threadId) &&
+          isValidTimestampOnUpdate(incoming()) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['title', 'scope', 'messages', 'updatedAt']);
+        allow delete: if isVerifiedOwner(userId) && isValidId(userId) && isValidId(threadId);
+      }
+
+      match /auditLogs/{logId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(logId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isVerifiedOwner(userId) &&
+          isValidId(userId) && isValidId(logId) &&
+          isValidAuditLog(incoming(), userId, logId);
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

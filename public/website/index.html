@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Asterisk — Contract Intelligence for Legal Ops &amp; Procurement</title>
+    <meta
+      name="description"
+      content="Inspect agreements, monitor auto-renewal deadlines, compare redlined versions, and verify every AI finding against its exact contract clause."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Top Bar: Strict 3-Zone Contract -->
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a href="#top" class="brand" aria-label="Asterisk Home">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <rect
+              x="2"
+              y="2"
+              width="20"
+              height="20"
+              rx="5"
+              fill="#2563EB"
+              fill-opacity="0.22"
+              stroke="#3B82F6"
+              stroke-width="1.5"
+            />
+            <path d="M12 6.8V17.2M7.5 9.4L16.5 14.6M16.5 9.4L7.5 14.6" stroke="#FACC15" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+          <span>Asterisk</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#platform">Platform</a>
+          <a href="#analysis">Analysis</a>
+          <a href="#compare">Compare</a>
+          <a href="#obligations">Obligations</a>
+          <a href="#pricing">Pricing</a>
+        </nav>
+
+        <a href="/" class="btn-primary topbar-cta">Open Workspace</a>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="container">
+          <div class="hero-copy">
+            <p class="eyebrow">Contract Intelligence · Legal Ops &amp; Procurement</p>
+            <h1>Catch risky renewals and redlines before they lock in.</h1>
+            <p class="hero-lead">
+              Asterisk extracts key terms, tracks opt-out deadlines, compares amended
+              versions, and grounds every answer in verbatim contract citations.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn-primary btn-lg" data-open-demo>
+                Request Demo
+              </button>
+              <a href="/" class="text-link">Launch live app &rarr;</a>
+            </div>
+            <p class="hero-meta">
+              SOC 2 ready &middot; Zero external model training &middot; PDF &amp; DOCX up to 50 MB
+            </p>
+          </div>
+
+          <!-- Interactive 3-Column Analysis Workbench Preview -->
+          <div class="workbench" id="analysis" aria-label="Interactive contract analysis preview">
+            <div class="workbench-bar">
+              <div class="workbench-title">
+                <strong>Northstar Cloud Corp — MSA</strong>
+                <span class="mono muted">v2.0</span>
+                <span class="sep">&middot;</span>
+                <span class="risk-text-high mono">78/100 High Risk</span>
+              </div>
+              <div class="clause-tabs" role="tablist" aria-label="Sample clauses">
+                <button
+                  type="button"
+                  class="clause-tab active"
+                  role="tab"
+                  aria-selected="true"
+                  data-clause="4.2"
+                >
+                  §4.2 Auto-Renewal
+                </button>
+                <button
+                  type="button"
+                  class="clause-tab"
+                  role="tab"
+                  aria-selected="false"
+                  data-clause="7.1"
+                >
+                  §7.1 Termination
+                </button>
+                <button
+                  type="button"
+                  class="clause-tab"
+                  role="tab"
+                  aria-selected="false"
+                  data-clause="9.4"
+                >
+                  §9.4 Liability Cap
+                </button>
+              </div>
+            </div>
+
+            <div class="workbench-grid">
+              <!-- Left: Document Prose Viewer -->
+              <div class="wb-pane wb-doc">
+                <div class="wb-pane-head">
+                  <span class="mono muted">Original Agreement</span>
+                  <span class="mono muted" id="docPageLabel">Page 4 of 18</span>
+                </div>
+                <div class="doc-sheet">
+                  <div class="doc-section active" data-doc="4.2">
+                    <div class="doc-section-head">
+                      <span>Section 4.2 — Automatic Renewal</span>
+                      <span class="mono">p.4 §4.2</span>
+                    </div>
+                    <p>
+                      Upon expiration of the Initial Term, this Agreement and all active Order
+                      Forms shall
+                      <mark class="mark-high"
+                        >automatically renew for successive twelve (12) month evergreen
+                        periods</mark
+                      >
+                      unless either party delivers formal written notice of non-renewal no fewer
+                      than ninety (90) calendar days prior to the end of the then-current Term.
+                    </p>
+                  </div>
+
+                  <div class="doc-section" data-doc="7.1">
+                    <div class="doc-section-head">
+                      <span>Section 7.1 — Termination for Convenience</span>
+                      <span class="mono">p.7 §7.1</span>
+                    </div>
+                    <p>
+                      Either party may terminate this Agreement without cause upon
+                      <mark class="mark-med">ninety (90) calendar days prior written notice</mark>;
+                      provided, however, that Customer remains obligated to pay all remaining
+                      committed annual fees and no prepaid fees shall be refunded.
+                    </p>
+                  </div>
+
+                  <div class="doc-section" data-doc="9.4">
+                    <div class="doc-section-head">
+                      <span>Section 9.4 — Limitation of Liability</span>
+                      <span class="mono">p.9 §9.4</span>
+                    </div>
+                    <p>
+                      Except for unpaid fees, either party's aggregate liability shall not exceed
+                      total fees paid during the
+                      <mark class="mark-high">twelve (12) months immediately preceding</mark>
+                      the event giving rise to liability. Consequential damages are excluded.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Extracted Risk Flag Panel -->
+              <div class="wb-pane wb-insight">
+                <div class="wb-pane-head">
+                  <span class="mono muted">Extracted Finding</span>
+                  <span class="mono verified" id="flagConfidence">97% Verified</span>
+                </div>
+                <div class="flag-detail">
+                  <div class="flag-top">
+                    <span class="flag-severity high" id="flagSeverity">High Risk</span>
+                    <span class="mono muted" id="flagRef">[Page 4, §4.2]</span>
+                  </div>
+                  <h3 id="flagTitle">Unilateral Auto-Renewal &amp; Extended Notice</h3>
+                  <p id="flagImpact" class="flag-copy">
+                    Automatically renews for 12 months ($420,000+ commitment) unless written
+                    notice is sent 90 days prior — leaving only 18 days before lock-in.
+                  </p>
+                  <div class="flag-rec">
+                    <div class="flag-rec-label">Recommended Action</div>
+                    <p id="flagAction">
+                      Issue protective non-renewal notice immediately to preserve leverage, then
+                      counter for mutual opt-in or 30-day notice.
+                    </p>
+                  </div>
+                  <div class="flag-metrics">
+                    <div>
+                      <span class="muted">Annual Value</span>
+                      <strong class="mono tabular">$420,000/yr</strong>
+                    </div>
+                    <div>
+                      <span class="muted">Version Shift</span>
+                      <strong class="mono tabular" id="flagDelta">Opt-in &rarr; 12-mo</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Trusted Portfolio Strip -->
+          <div class="proof-strip">
+            <span class="muted">Modeled on enterprise agreement workflows</span>
+            <div class="proof-names">
+              <span>Acme Corp</span>
+              <span>Northstar Cloud</span>
+              <span>Meridian Logistics</span>
+              <span>Helios Analytics</span>
+              <span>Apex BioSystems</span>
+              <span>Cobalt Security</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Core Capabilities Bento -->
+      <section class="section" id="platform">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Platform Capabilities</p>
+            <h2>Built for high-density legal review without noise.</h2>
+          </div>
+
+          <div class="bento-grid">
+            <article class="bento-card span-2">
+              <div class="bento-index mono">01. Citation-Grounded Review</div>
+              <h3>Every extracted term links straight back to its source sentence.</h3>
+              <p>
+                Click any key term, renewal window, or liability cap to scroll directly to the
+                highlighted clause inside the document reader with grounding confidence scores.
+              </p>
+              <div class="mini-chart" aria-hidden="true">
+                <div class="mini-chart-head">
+                  <span>Renewal Value Exposure by Quarter</span>
+                  <span class="mono muted">FY 2027</span>
+                </div>
+                <div class="bars">
+                  <div class="bar-col">
+                    <div class="bar active" style="height: 46%"></div>
+                    <span class="mono">Q1</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar" style="height: 96%"></div>
+                    <span class="mono">Q2</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar" style="height: 36%"></div>
+                    <span class="mono">Q3</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar" style="height: 68%"></div>
+                    <span class="mono">Q4</span>
+                  </div>
+                  <div class="bar-col">
+                    <div class="bar" style="height: 52%"></div>
+                    <span class="mono">Q1'28</span>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="bento-card" id="compare">
+              <div class="bento-index mono">02. Version Redline Diff</div>
+              <h3>Spot numeric escalations across contract drafts in seconds.</h3>
+              <p>
+                Compare v1.0 against v2.0 side by side with inline explanations of pricing,
+                indemnity, and notice shifts.
+              </p>
+              <div class="diff-mini">
+                <div class="diff-line">
+                  <span class="mono muted">§3.1</span>
+                  <span>Price cap</span>
+                  <strong class="mono delta-warn">3% &rarr; 8%</strong>
+                </div>
+                <div class="diff-line">
+                  <span class="mono muted">§7.1</span>
+                  <span>Notice period</span>
+                  <strong class="mono delta-high">30d &rarr; 90d</strong>
+                </div>
+                <div class="diff-line">
+                  <span class="mono muted">§4.2</span>
+                  <span>Auto-renewal</span>
+                  <strong class="mono delta-high">Added 12m</strong>
+                </div>
+              </div>
+            </article>
+
+            <article class="bento-card" id="obligations">
+              <div class="bento-index mono">03. Obligation Management</div>
+              <h3>Turn signed clauses into owned, time-boxed commitments.</h3>
+              <p>
+                Group renewals, fuel audits, SLA reconciliations, and SOC 2 deliveries by overdue,
+                this month, and next 60 days with Slack and email alerts.
+              </p>
+              <div class="obl-mini">
+                <div class="obl-row">
+                  <span>Northstar opt-out notice</span>
+                  <span class="mono text-warn">18d left</span>
+                </div>
+                <div class="obl-row">
+                  <span>Meridian fuel audit</span>
+                  <span class="mono text-high">4d overdue</span>
+                </div>
+                <div class="obl-row">
+                  <span>Helios sub-processor review</span>
+                  <span class="mono text-high">2d overdue</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="bento-card span-2">
+              <div class="bento-index mono">04. Repository &amp; AI Assistant</div>
+              <h3>Ask cross-portfolio questions and verify verbatim excerpts inline.</h3>
+              <p>
+                Query every active MSA, DPA, Vendor agreement, and NDA from a single scoped
+                thread. Inline citation chips open exact source text before your team acts.
+              </p>
+              <div class="mini-table-wrap">
+                <table class="mini-table">
+                  <thead>
+                    <tr>
+                      <th>Agreement</th>
+                      <th>Type</th>
+                      <th class="num">Annual Value</th>
+                      <th class="num">Risk Score</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Northstar Cloud — MSA <span class="mono muted">v2.0</span></td>
+                      <td>SaaS</td>
+                      <td class="num mono">$420,000/yr</td>
+                      <td class="num mono text-high">78/100</td>
+                      <td>Renewal Window</td>
+                    </tr>
+                    <tr>
+                      <td>Meridian Logistics — Freight <span class="mono muted">v1.0</span></td>
+                      <td>Vendor</td>
+                      <td class="num mono">$1,280,000/yr</td>
+                      <td class="num mono text-warn">61/100</td>
+                      <td>In Review</td>
+                    </tr>
+                    <tr>
+                      <td>Apex BioSystems — SaaS <span class="mono muted">v3.0</span></td>
+                      <td>SaaS</td>
+                      <td class="num mono">$640,000/yr</td>
+                      <td class="num mono text-low">22/100</td>
+                      <td>Active</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive ROI Calculator -->
+      <section class="section section-alt">
+        <div class="container roi-grid">
+          <div>
+            <p class="eyebrow">Exposure Estimator</p>
+            <h2>Measure what missed notice windows cost your team.</h2>
+            <p class="section-sub">
+              Adjust your active contract volume and average annual spend to estimate exposure
+              protected through 90 / 60 / 30 / 14-day opt-out tracking.
+            </p>
+            <div class="roi-proof">
+              <div>
+                <strong class="mono tabular">97%</strong>
+                <span>Citation verification accuracy</span>
+              </div>
+              <div>
+                <strong class="mono tabular">18 days</strong>
+                <span>Earlier renewal escalation</span>
+              </div>
+              <div>
+                <strong class="mono tabular">6 steps</strong>
+                <span>Automated ingestion pipeline</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="roi-card">
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="contractCount">Active agreements</label>
+                <span class="mono tabular" id="contractCountVal">142</span>
+              </div>
+              <input id="contractCount" type="range" min="25" max="1000" step="5" value="142" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-head">
+                <label for="avgValue">Average annual value (USD)</label>
+                <span class="mono tabular" id="avgValueVal">$130,000</span>
+              </div>
+              <input id="avgValue" type="range" min="20000" max="500000" step="5000" value="130000" />
+            </div>
+
+            <div class="roi-output">
+              <div class="roi-line">
+                <span>Portfolio under monitoring</span>
+                <strong class="mono tabular" id="totalPortfolio">$18.5M</strong>
+              </div>
+              <div class="roi-line highlight">
+                <span>Estimated annual lock-in risk avoided</span>
+                <strong class="mono tabular" id="savingsEstimate">$923,000</strong>
+              </div>
+              <p class="roi-note">
+                Assumes 5% of annual contract value faces unplanned evergreen uplift or missed
+                opt-out notice without automated obligation alerts.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pricing Section -->
+      <section class="section" id="pricing">
+        <div class="container">
+          <div class="pricing-head">
+            <div>
+              <p class="eyebrow">Pricing</p>
+              <h2>Straightforward plans by portfolio size.</h2>
+            </div>
+
+            <div class="billing-toggle" role="group" aria-label="Billing interval">
+              <button type="button" class="toggle-btn active" data-billing="annual">
+                Annual (Save 20%)
+              </button>
+              <button type="button" class="toggle-btn" data-billing="monthly">Monthly</button>
+            </div>
+          </div>
+
+          <div class="pricing-grid">
+            <div class="price-card">
+              <div class="price-tier">For growing legal teams</div>
+              <h3>Team</h3>
+              <div class="price-amount">
+                <span class="mono tabular" data-annual="$490" data-monthly="$610">$490</span>
+                <span class="muted">/ month</span>
+              </div>
+              <p class="price-desc">Up to 250 active agreements and 10 legal ops seats.</p>
+              <ul class="price-list">
+                <li>OCR extraction &amp; clause segmentation</li>
+                <li>Renewal &amp; obligation timeline alerts</li>
+                <li>Side-by-side version comparison</li>
+                <li>Email &amp; Slack threshold notifications</li>
+              </ul>
+              <button type="button" class="btn-secondary full" data-open-demo>
+                Start Team Trial
+              </button>
+            </div>
+
+            <div class="price-card featured">
+              <div class="price-tier accent">For enterprise legal ops</div>
+              <h3>Business</h3>
+              <div class="price-amount">
+                <span class="mono tabular" data-annual="$1,190" data-monthly="$1,490">$1,190</span>
+                <span class="muted">/ month</span>
+              </div>
+              <p class="price-desc">Up to 1,500 agreements with custom AI risk playbooks.</p>
+              <ul class="price-list">
+                <li>Everything in Team</li>
+                <li>Custom risk scoring weights &amp; auto-flags</li>
+                <li>Citation-grounded AI Assistant workspace</li>
+                <li>DocuSign, Salesforce &amp; Drive sync</li>
+                <li>Full immutable audit log &amp; RBAC</li>
+              </ul>
+              <button type="button" class="btn-primary full" data-open-demo>
+                Request Demo
+              </button>
+            </div>
+
+            <div class="price-card">
+              <div class="price-tier">For regulated procurement</div>
+              <h3>Enterprise</h3>
+              <div class="price-amount">
+                <span class="mono">Custom</span>
+              </div>
+              <p class="price-desc">Unlimited repositories, SSO/SAML, and dedicated SLA.</p>
+              <ul class="price-list">
+                <li>Unlimited agreements &amp; seats</li>
+                <li>Isolated single-tenant deployment options</li>
+                <li>Outbound ERP &amp; SIEM webhooks</li>
+                <li>Dedicated legal ops onboarding</li>
+              </ul>
+              <button type="button" class="btn-secondary full" data-open-demo>
+                Contact Sales
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Final Conversion Block -->
+      <section class="section cta-band">
+        <div class="container cta-band-inner">
+          <div>
+            <h2>See Asterisk on your own renewal queue.</h2>
+            <p class="section-sub">
+              Walk through live clause extraction, version redlines, and obligation alerts in a
+              20-minute legal ops session.
+            </p>
+          </div>
+          <div class="cta-band-actions">
+            <button type="button" class="btn-primary btn-lg" data-open-demo>
+              Schedule Walkthrough
+            </button>
+            <a href="/" class="text-link">Open web app &rarr;</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quiet Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <strong>Asterisk</strong>
+          <span class="muted">Enterprise Contract Intelligence &middot; Acme Corp Legal Ops</span>
+        </div>
+        <div class="footer-links">
+          <a href="#platform">Platform</a>
+          <a href="#analysis">Analysis</a>
+          <a href="#compare">Compare</a>
+          <a href="#pricing">Pricing</a>
+          <a href="/">Launch App</a>
+        </div>
+        <p class="footer-copy">&copy; 2027 Asterisk. Decision support only — verify flagged clauses with counsel.</p>
+      </div>
+    </footer>
+
+    <!-- Demo Request Modal -->
+    <div class="modal-backdrop" id="demoModal" hidden>
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+        <div class="modal-head">
+          <div>
+            <h2 id="demoModalTitle">Request an Asterisk walkthrough</h2>
+            <p class="muted">We respond within one business day.</p>
+          </div>
+          <button type="button" class="modal-close" id="closeDemo" aria-label="Close modal">
+            &times;
+          </button>
+        </div>
+
+        <form id="demoForm" novalidate>
+          <div class="field">
+            <label for="fullName">Full name</label>
+            <input id="fullName" name="fullName" type="text" placeholder="Sarah Chen" required />
+            <span class="field-error" id="nameError"></span>
+          </div>
+
+          <div class="field">
+            <label for="workEmail">Work email</label>
+            <input
+              id="workEmail"
+              name="workEmail"
+              type="email"
+              placeholder="s.chen@company.com"
+              required
+            />
+            <span class="field-error" id="emailError"></span>
+          </div>
+
+          <div class="field">
+            <label for="teamSize">Active contract volume</label>
+            <select id="teamSize" name="teamSize">
+              <option value="under-250">Under 250 agreements</option>
+              <option value="250-1000">250 – 1,000 agreements</option>
+              <option value="1000-plus">1,000+ agreements</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn-primary full btn-lg">Confirm Request</button>
+        </form>
+
+        <div id="demoSuccess" class="demo-success" hidden>
+          <h3>Walkthrough request received</h3>
+          <p class="muted" id="demoSuccessText">
+            Check your inbox shortly for available session times.
+          </p>
+          <button type="button" class="btn-secondary full" id="doneDemo">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

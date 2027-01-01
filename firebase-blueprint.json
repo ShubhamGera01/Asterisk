@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Authenticated user's isolated ContractLens workspace metadata, settings, and seeding sentinel.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "organizationName": { "type": "string", "maxLength": 160 },
+        "seeded": { "type": "boolean" },
+        "settingsJson": { "type": "string", "maxLength": 12000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "seeded", "createdAt", "updatedAt"]
+    },
+    "Contract": {
+      "title": "Contract",
+      "description": "Repository contract record belonging to a user workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "counterparty": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "shortName": { "type": "string", "maxLength": 60 },
+        "type": { "type": "string", "enum": ["SaaS", "Vendor", "DPA", "NDA"] },
+        "version": { "type": "string", "maxLength": 24 },
+        "annualValue": { "type": "number" },
+        "annualValueLabel": { "type": "string", "maxLength": 40 },
+        "effectiveDate": { "type": "string", "maxLength": 40 },
+        "expiryDate": { "type": "string", "maxLength": 40 },
+        "renewalDays": { "type": "number" },
+        "autoRenewal": { "type": "boolean" },
+        "riskScore": { "type": "number" },
+        "riskLevel": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "status": { "type": "string", "enum": ["Active", "In Review", "Renewal Window", "Executed"] },
+        "owner": { "type": "string", "maxLength": 80 },
+        "ownerInitials": { "type": "string", "maxLength": 8 },
+        "confidentiality": { "type": "string", "enum": ["Confidential", "Highly Confidential", "Standard"] },
+        "summary": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "title", "counterparty", "type", "version", "annualValue", "riskScore", "riskLevel", "status", "createdAt", "updatedAt"]
+    },
+    "RiskFlag": {
+      "title": "RiskFlag",
+      "description": "AI-extracted clause risk flag with mutable review status.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contractId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clauseId": { "type": "string", "maxLength": 24 },
+        "page": { "type": "number" },
+        "severity": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "title": { "type": "string", "maxLength": 180 },
+        "impact": { "type": "string", "maxLength": 800 },
+        "recommendation": { "type": "string", "maxLength": 600 },
+        "confidence": { "type": "number" },
+        "status": { "type": "string", "enum": ["open", "approved", "escalated", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "contractId", "clauseId", "severity", "title", "status", "createdAt", "updatedAt"]
+    },
+    "Obligation": {
+      "title": "Obligation",
+      "description": "Trackable contract obligation tied to a specific clause and due date.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contractId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "counterparty": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Renewal", "Payment", "Compliance", "SLA", "Audit"] },
+        "responsibleParty": { "type": "string", "enum": ["Acme Corp", "Counterparty"] },
+        "owner": { "type": "string", "maxLength": 80 },
+        "dueDate": { "type": "string", "maxLength": 24 },
+        "clauseId": { "type": "string", "maxLength": 24 },
+        "priority": { "type": "string", "enum": ["High", "Medium", "Low"] },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "reminderEnabled": { "type": "boolean" },
+        "verified": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "contractId", "title", "category", "status", "reminderEnabled", "createdAt", "updatedAt"]
+    },
+    "AssistantThread": {
+      "title": "AssistantThread",
+      "description": "Saved AI Contract Assistant conversation thread.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 140 },
+        "scope": { "type": "string", "maxLength": 128 },
+        "messages": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "title", "scope", "messages", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable workspace audit trail event.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "actor": { "type": "string", "maxLength": 120 },
+        "actorRole": { "type": "string", "maxLength": 80 },
+        "action": { "type": "string", "maxLength": 240 },
+        "target": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "enum": ["Upload", "Risk Review", "Obligation", "Policy", "AI Query", "Auth"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "id", "actor", "action", "target", "category", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Authenticated user's private workspace root document and settings."
+    },
+    "/users/{userId}/contracts/{contractId}": {
+      "schema": { "$ref": "#/entities/Contract" },
+      "description": "Contracts owned by the authenticated user."
+    },
+    "/users/{userId}/riskFlags/{flagId}": {
+      "schema": { "$ref": "#/entities/RiskFlag" },
+      "description": "AI risk flags owned by the authenticated user."
+    },
+    "/users/{userId}/obligations/{obligationId}": {
+      "schema": { "$ref": "#/entities/Obligation" },
+      "description": "Contract obligations owned by the authenticated user."
+    },
+    "/users/{userId}/threads/{threadId}": {
+      "schema": { "$ref": "#/entities/AssistantThread" },
+      "description": "Saved AI Assistant threads owned by the authenticated user."
+    },
+    "/users/{userId}/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable workspace audit log entries owned by the authenticated user."
+    }
+  }
+}

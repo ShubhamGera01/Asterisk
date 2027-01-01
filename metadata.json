@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix ContractLens",
+  "description": "AI-powered Contract Intelligence and Obligation Management Platform for legal ops and procurement teams.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
