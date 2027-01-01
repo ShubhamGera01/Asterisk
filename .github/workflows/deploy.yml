@@ -34,7 +34,7 @@ jobs:
         run: bun install
 
       - name: Build production bundle
-        run: npm run build
+        run: bun run build
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
