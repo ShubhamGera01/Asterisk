@@ -11,10 +11,18 @@ const __dirname = path.dirname(__filename);
 const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-});
+let cachedAi: GoogleGenAI | null = null;
+function getAiClient(): GoogleGenAI | null {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return null;
+  if (!cachedAi) {
+    cachedAi = new GoogleGenAI({
+      apiKey,
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+    });
+  }
+  return cachedAi;
+}
 
 interface ChatHistoryItem {
   role: 'user' | 'assistant';
@@ -41,7 +49,8 @@ app.post('/api/assistant/chat', async (req, res) => {
     return;
   }
 
-  if (!process.env.GEMINI_API_KEY) {
+  const ai = getAiClient();
+  if (!ai) {
     res.status(503).json({
       error: 'GEMINI_API_KEY is not configured. Configure it in Settings > Secrets to enable live AI responses.',
     });
@@ -178,9 +187,20 @@ async function startServer() {
     });
   } else {
     const distPath = path.resolve(__dirname, 'dist');
+    const distIndexPath = path.resolve(distPath, 'index.html');
     app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.resolve(distPath, 'index.html'));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api/') || path.extname(req.path)) {
+        res.status(404).end();
+        return;
+      }
+      if (!fs.existsSync(distIndexPath)) {
+        res.status(503).send('Build output not found. Run "npm run build" before starting in production.');
+        return;
+      }
+      res.sendFile(distIndexPath, (err) => {
+        if (err) next(err);
+      });
     });
   }
 
