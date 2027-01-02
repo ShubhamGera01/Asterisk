@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth as getFirebaseAdminAuth } from 'firebase-admin/auth';
-import { clerkMiddleware, getAuth as getClerkAuth } from '@clerk/express';
+import { clerkClient, clerkMiddleware, getAuth as getClerkAuth } from '@clerk/express';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -91,7 +91,24 @@ interface ChatRequestBody {
 
 app.post('/api/auth/firebase-token', requireClerkUser, async (req: AuthenticatedRequest, res) => {
   try {
-    const firebaseToken = await getFirebaseAdmin().createCustomToken(req.user!.uid);
+    // Mirror only a Clerk-verified email into Firebase so existing Firestore
+    // rules requiring email_verified continue to work with the Clerk identity.
+    const clerk = await clerkClient();
+    const clerkUser = await clerk.users.getUser(req.user!.uid);
+    const primaryEmail = clerkUser.emailAddresses.find(
+      (item) => item.id === clerkUser.primaryEmailAddressId
+    );
+    if (!primaryEmail || primaryEmail.verification?.status !== 'verified') {
+      return res.status(403).json({ error: 'Verify your email address before accessing the workspace.' });
+    }
+
+    const firebaseAuth = getFirebaseAdmin();
+    await firebaseAuth.updateUser(req.user!.uid, {
+      email: primaryEmail.emailAddress,
+      emailVerified: true,
+      displayName: [clerkUser.firstName, clerkUser.lastName].filter(Boolean).join(' ') || undefined,
+    });
+    const firebaseToken = await firebaseAuth.createCustomToken(req.user!.uid);
     return res.json({ firebaseToken });
   } catch (error) {
     console.error('Firebase custom token creation failed:', error);
