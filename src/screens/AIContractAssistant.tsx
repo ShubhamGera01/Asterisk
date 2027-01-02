@@ -17,6 +17,7 @@ import {
 import { useWorkspace } from '../context/WorkspaceContext';
 import { cn, formatShortTime, getRiskBadgeClasses, sanitizeId } from '../lib/utils';
 import { AssistantThread, ChatMessage } from '../types';
+import { authenticatedFetch } from '../lib/api';
 
 const SUGGESTED_PROMPTS = [
   'Which contracts auto-renew in the next 60 days?',
@@ -138,7 +139,7 @@ export const AIContractAssistant: React.FC = () => {
 
     try {
       const portfolioContext = buildPortfolioContext(contracts, riskFlags, obligations);
-      const response = await fetch('/api/assistant/chat', {
+      const response = await authenticatedFetch('/api/assistant/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
