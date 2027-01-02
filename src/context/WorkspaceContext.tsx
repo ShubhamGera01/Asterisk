@@ -9,9 +9,11 @@ import React, {
 import {
   User,
   onAuthStateChanged,
-  signInWithPopup,
+  signInWithCustomToken,
   signOut,
 } from 'firebase/auth';
+import { useAuth, useClerk } from '@clerk/react';
+import { setClerkTokenGetter } from '../lib/api';
 import {
   collection,
   doc,
@@ -108,6 +110,8 @@ interface WorkspaceContextValue {
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { userId: clerkUserId, getToken } = useAuth();
+  const { openSignIn, signOut: clerkSignOut } = useClerk();
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -136,14 +140,51 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     }, 3200);
   }, []);
 
-  // Auth listener
+  // Keep Firebase Auth synchronized with the verified Clerk identity.
   useEffect(() => {
+    let cancelled = false;
     const unsubscribe = onAuthStateChanged(auth, (nextUser) => {
-      setUser(nextUser);
-      setAuthReady(true);
+      if (!cancelled) {
+        setUser(nextUser);
+        setAuthReady(true);
+      }
     });
-    return unsubscribe;
+    return () => { cancelled = true; unsubscribe(); };
   }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const syncFirebaseIdentity = async () => {
+      if (!clerkUserId) {
+        if (auth.currentUser) await signOut(auth);
+        setAuthReady(true);
+        return;
+      }
+      try {
+        const clerkToken = await getToken();
+        if (!clerkToken) throw new Error('Unable to obtain a Clerk session token.');
+        const response = await fetch('/api/auth/firebase-token', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${clerkToken}` },
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok || typeof payload.firebaseToken !== 'string') {
+          throw new Error(payload.error || 'Unable to initialize your secure workspace.');
+        }
+        if (!cancelled) await signInWithCustomToken(auth, payload.firebaseToken);
+      } catch (error) {
+        console.error('Clerk/Firebase session bridge failed:', error);
+        if (!cancelled) showToast('Unable to connect your secure workspace. Please sign in again.', 'warning');
+      }
+    };
+    void syncFirebaseIdentity();
+    return () => { cancelled = true; };
+  }, [clerkUserId, getToken, showToast]);
+
+  useEffect(() => {
+    setClerkTokenGetter(() => getToken());
+    return () => setClerkTokenGetter(null);
+  }, [getToken]);
 
   // One-time guarded seed + live Firestore listeners once signed in
   useEffect(() => {
@@ -522,18 +563,18 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
 
   const signInWithGoogle = useCallback(async () => {
     try {
-      await signInWithPopup(auth, googleProvider);
-      showToast('Signed in — workspace synced to Cloud Firestore.', 'success');
+      await openSignIn();
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Google sign-in was cancelled.';
-      showToast(msg.includes('popup-closed') ? 'Sign-in window closed.' : 'Unable to sign in with Google.', 'warning');
+      const msg = err instanceof Error ? err.message : 'Sign-in was cancelled.';
+      showToast(msg.includes('closed') ? 'Sign-in window closed.' : 'Unable to open sign-in.', 'warning');
     }
-  }, [showToast]);
+  }, [openSignIn, showToast]);
 
   const signOutUser = useCallback(async () => {
+    await clerkSignOut();
     await signOut(auth);
     showToast('Signed out — browsing local preview workspace.', 'info');
-  }, [showToast]);
+  }, [clerkSignOut, showToast]);
 
   const openAnalysis = useCallback((contractId: string, clauseId?: string | null) => {
     setActiveContractId(contractId);
