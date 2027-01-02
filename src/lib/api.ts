@@ -1,6 +1,6 @@
 let clerkTokenGetter: (() => Promise<string | null>) | null = null;
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\\/$/, '');
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 export function setClerkTokenGetter(getter: (() => Promise<string | null>) | null): void {
   clerkTokenGetter = getter;
