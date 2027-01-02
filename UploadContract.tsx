@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { FileUp, Loader2, Play } from 'lucide-react';
 import { useWorkspace } from '../context/WorkspaceContext';
+
 import { analyzeContract, ContractAnalysis } from '../lib/analyzeContract';
 import { cn } from '../lib/utils';
 
@@ -12,6 +13,8 @@ export const UploadContract: React.FC = () => {
 
   const [dragActive, setDragActive] = useState(false);
   const [file, setFile] = useState<File | null>(null);
+
+
   const [apiKey, setApiKey] = useState('');
   const [isRunning, setIsRunning] = useState(false);
   const [result, setResult] = useState<ContractAnalysis | null>(null);
