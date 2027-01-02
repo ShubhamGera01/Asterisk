@@ -110,14 +110,15 @@ ${portfolioContext}`;
   res.flushHeaders();
   const sendEvent = (payload: Record<string, unknown>) => res.write(`data: ${JSON.stringify(payload)}\n\n`);
   try {
-    const stream = await ai.interactions.create({
-      model: process.env.GEMINI_CHAT_MODEL || 'gemini-helium',
-      input: transcript, system_instruction: systemInstruction,
-      generation_config: { thinking_level: 'low' }, stream: true, store: false,
+    const stream = await ai.models.generateContentStream({
+      model: process.env.GEMINI_CHAT_MODEL || 'gemini-2.5-flash',
+      contents: transcript,
+      config: { systemInstruction },
     });
-    for await (const event of stream) {
+    for await (const chunk of stream) {
       if (res.writableEnded) break;
-      if (event.event_type === 'step.delta' && event.delta?.type === 'text' && event.delta.text) sendEvent({ type: 'delta', text: event.delta.text });
+      const text = chunk.text;
+      if (text) sendEvent({ type: 'delta', text });
     }
     if (!res.writableEnded) { sendEvent({ type: 'done' }); res.end(); }
   } catch (err) {
