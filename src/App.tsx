@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { Show, SignIn, UserButton } from '@clerk/react';
 import { AppShell } from './components/AppShell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { WorkspaceProvider, useWorkspace } from './context/WorkspaceContext';
@@ -41,14 +42,30 @@ const ActiveScreenView: React.FC = () => {
   }
 };
 
+function AuthenticatedWorkspace() {
+  return (
+    <WorkspaceProvider>
+      <div className="fixed right-4 top-3 z-[100]">
+        <UserButton />
+      </div>
+      <AppShell>
+        <ActiveScreenView />
+      </AppShell>
+    </WorkspaceProvider>
+  );
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
-      <WorkspaceProvider>
-        <AppShell>
-          <ActiveScreenView />
-        </AppShell>
-      </WorkspaceProvider>
+      <Show when="signed-out">
+        <main className="min-h-screen w-full flex items-center justify-center bg-[#080D1A] p-4">
+          <SignIn />
+        </main>
+      </Show>
+      <Show when="signed-in">
+        <AuthenticatedWorkspace />
+      </Show>
     </ErrorBoundary>
   );
 }
