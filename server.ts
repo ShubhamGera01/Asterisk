@@ -6,7 +6,8 @@ import multer from 'multer';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
 import { cert, getApps, initializeApp } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
+import { getAuth as getFirebaseAdminAuth } from 'firebase-admin/auth';
+import { clerkMiddleware, getAuth as getClerkAuth } from '@clerk/express';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -21,31 +22,27 @@ function getAiClient(): GoogleGenAI | null {
   return cachedAi;
 }
 
-function getFirebaseAuth() {
-  if (getApps().length) return getAuth();
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON is not configured.');
-  const serviceAccount = JSON.parse(raw);
-  initializeApp({ credential: cert(serviceAccount) });
-  return getAuth();
+function getFirebaseAdmin() {
+  if (!getApps().length) {
+    const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+    if (!raw) throw new Error('FIREBASE_SERVICE_ACCOUNT_JSON is not configured.');
+    const serviceAccount = JSON.parse(raw);
+    initializeApp({ credential: cert(serviceAccount) });
+  }
+  return getFirebaseAdminAuth();
 }
 
-type AuthenticatedRequest = Request & { user?: { uid: string; email?: string } };
-async function requireFirebaseUser(req: AuthenticatedRequest, res: Response, next: NextFunction) {
-  const header = req.headers.authorization || '';
-  const match = header.match(/^Bearer (.+)$/i);
-  if (!match) return res.status(401).json({ error: 'Sign in is required.' });
-  try {
-    const decoded = await getFirebaseAuth().verifyIdToken(match[1], true);
-    req.user = { uid: decoded.uid, email: decoded.email };
-    next();
-  } catch {
-    return res.status(401).json({ error: 'Your session is invalid or expired. Sign in again.' });
-  }
+type AuthenticatedRequest = Request & { user?: { uid: string } };
+function requireClerkUser(req: AuthenticatedRequest, res: Response, next: NextFunction) {
+  const { userId } = getClerkAuth(req);
+  if (!userId) return res.status(401).json({ error: 'Sign in is required.' });
+  req.user = { uid: userId };
+  next();
 }
 
 const app = express();
 app.disable('x-powered-by');
+app.use('/api', clerkMiddleware());
 app.use((req, res, next) => {
   const allowed = (process.env.FRONTEND_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
   const origin = req.headers.origin;
@@ -92,7 +89,17 @@ interface ChatRequestBody {
   history?: ChatHistoryItem[]; portfolioContext?: string;
 }
 
-app.post('/api/assistant/chat', requireFirebaseUser, async (req: AuthenticatedRequest, res) => {
+app.post('/api/auth/firebase-token', requireClerkUser, async (req: AuthenticatedRequest, res) => {
+  try {
+    const firebaseToken = await getFirebaseAdmin().createCustomToken(req.user!.uid);
+    return res.json({ firebaseToken });
+  } catch (error) {
+    console.error('Firebase custom token creation failed:', error);
+    return res.status(503).json({ error: 'Secure workspace authentication is not configured.' });
+  }
+});
+
+app.post('/api/assistant/chat', requireClerkUser, async (req: AuthenticatedRequest, res) => {
   if (!enforceUserLimit(req.user!.uid)) return res.status(429).json({ error: 'Rate limit reached. Try again in one minute.' });
   const body = (req.body || {}) as ChatRequestBody;
   const rawPrompt = typeof body.prompt === 'string' ? body.prompt.trim().slice(0, 4000) : '';
@@ -154,7 +161,7 @@ const analysisSchema = {
   required: ['isContract', 'summary', 'parties', 'obligations', 'risks'],
 };
 
-app.post('/api/contracts/analyze', requireFirebaseUser, (req: AuthenticatedRequest, res, next) => {
+app.post(['/api/analyze-contract', '/api/contracts/analyze'], requireClerkUser, (req: AuthenticatedRequest, res, next) => {
   if (!enforceUserLimit(req.user!.uid)) return res.status(429).json({ error: 'Rate limit reached. Try again in one minute.' });
   upload.single('file')(req, res, async (uploadError) => {
     if (uploadError) return res.status(400).json({ error: uploadError.message || 'Upload failed.' });
@@ -193,7 +200,7 @@ app.post('/api/contracts/analyze', requireFirebaseUser, (req: AuthenticatedReque
 });
 
 app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', aiConfigured: Boolean(process.env.GEMINI_API_KEY), authConfigured: Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_JSON) });
+  res.json({ status: 'ok', aiConfigured: Boolean(process.env.GEMINI_API_KEY), authConfigured: Boolean(process.env.CLERK_SECRET_KEY && process.env.FIREBASE_SERVICE_ACCOUNT_JSON) });
 });
 
 async function startServer() {
