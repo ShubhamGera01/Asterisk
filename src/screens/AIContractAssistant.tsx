@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from '@clerk/react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -32,6 +33,7 @@ function extractCitations(text: string): string[] {
 }
 
 export const AIContractAssistant: React.FC = () => {
+  const { getToken } = useAuth();
   const {
     contracts,
     riskFlags,
@@ -138,9 +140,15 @@ export const AIContractAssistant: React.FC = () => {
 
     try {
       const portfolioContext = buildPortfolioContext(contracts, riskFlags, obligations);
+      const sessionToken = await getToken();
+      if (!sessionToken) throw new Error('Your session has expired. Please sign in again.');
+
       const response = await fetch('/api/assistant/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${sessionToken}`,
+        },
         body: JSON.stringify({
           prompt: promptText,
           scope: assistantScope,
