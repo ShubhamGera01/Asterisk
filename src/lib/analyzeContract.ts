@@ -11,7 +11,7 @@ export interface ContractAnalysis {
 export async function analyzeContract(file: File): Promise<ContractAnalysis> {
   const data = new FormData();
   data.append('file', file, file.name);
-  const response = await authenticatedFetch('/api/contracts/analyze', { method: 'POST', body: data });
+  const response = await authenticatedFetch('/api/analyze-contract', { method: 'POST', body: data });
   const body = await response.json().catch(() => null);
   if (!response.ok) throw new Error(body?.error || `Analysis failed (${response.status}).`);
   return body as ContractAnalysis;
