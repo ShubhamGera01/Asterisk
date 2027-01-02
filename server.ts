@@ -42,7 +42,6 @@ function requireClerkUser(req: AuthenticatedRequest, res: Response, next: NextFu
 
 const app = express();
 app.disable('x-powered-by');
-app.use('/api', clerkMiddleware());
 app.use((req, res, next) => {
   const allowed = (process.env.FRONTEND_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
   const origin = req.headers.origin;
@@ -55,6 +54,7 @@ app.use((req, res, next) => {
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
+app.use('/api', clerkMiddleware());
 app.use(express.json({ limit: '1mb' }));
 
 // Basic per-user in-memory protection. Use a shared rate-limit store before scaling to multiple instances.
