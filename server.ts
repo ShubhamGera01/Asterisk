@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { clerkMiddleware, getAuth } from '@clerk/express';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -38,9 +39,17 @@ interface ChatRequestBody {
 }
 
 const app = express();
+// Attach verified Clerk session state before parsing or handling protected API requests.
+app.use('/api/assistant', clerkMiddleware());
 app.use(express.json({ limit: '1mb' }));
 
 app.post('/api/assistant/chat', async (req, res) => {
+  const { userId } = getAuth(req);
+  if (!userId) {
+    res.status(401).json({ error: 'Authentication required. Please sign in and try again.' });
+    return;
+  }
+
   const body = (req.body || {}) as ChatRequestBody;
   const rawPrompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
 
